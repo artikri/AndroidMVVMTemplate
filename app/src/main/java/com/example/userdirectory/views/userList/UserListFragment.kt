@@ -8,16 +8,10 @@ import android.view.View
 import android.view.ViewGroup
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
-import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.example.userdirectory.R
 import com.example.userdirectory.databinding.FragmentUserListBinding
 import com.example.userdirectory.views.userDetails.UserDetailsFragment
-import com.google.gson.JsonParseException
-import java.io.IOException
-import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.launch
-import retrofit2.HttpException
 
 class UserListFragment : Fragment() {
     private val viewModel: UserListViewModel by viewModels()
@@ -46,49 +40,18 @@ class UserListFragment : Fragment() {
         }
         binding.recyclerView.layoutManager = LinearLayoutManager(requireContext())
         binding.recyclerView.adapter = adapter
-        viewModel.data.observe(viewLifecycleOwner) { result ->
-            adapter.submitList(result.users)
-            binding.status.text = getString(R.string.status_completed, result.id)
-        }
-        binding.refresh.setOnClickListener { refresh() }
-        if (!viewModel.initialLoadRequested && viewModel.data.value == null) {
-            viewModel.markInitialLoadRequested()
-            refresh()
-        }
-    }
-
-    private fun refresh() {
-        binding.refresh.isEnabled = false
-        binding.status.text = getString(R.string.status_loading, lastCompletedId())
-        lifecycleScope.launch {
-            val result = try {
-                viewModel.fetchUsers()
-            } catch (error: CancellationException) {
-                throw error
-            } catch (error: IOException) {
-                renderError(error)
-                return@launch
-            } catch (error: HttpException) {
-                renderError(error)
-                return@launch
-            } catch (error: JsonParseException) {
-                renderError(error)
-                return@launch
+        viewModel.state.observe(viewLifecycleOwner) { state ->
+            adapter.submitList(state.result?.users.orEmpty())
+            binding.refresh.isEnabled = !state.isLoading
+            val lastId = state.result?.id?.toString() ?: getString(R.string.none)
+            binding.status.text = when {
+                state.isLoading -> getString(R.string.status_loading, lastId)
+                state.error != null -> getString(R.string.status_error, state.error, lastId)
+                state.result != null -> getString(R.string.status_completed, state.result.id)
+                else -> getString(R.string.status_idle)
             }
-            viewModel.publish(result)
-            val currentBinding = _binding ?: return@launch
-            currentBinding.status.text = getString(R.string.status_completed, result.id)
-            currentBinding.refresh.isEnabled = true
         }
-    }
-
-    private fun lastCompletedId() = viewModel.data.value?.id?.toString() ?: getString(R.string.none)
-
-    private fun renderError(error: Exception) {
-        log("network error ${error.javaClass.simpleName}: ${error.message}")
-        val currentBinding = _binding ?: return
-        currentBinding.status.text = getString(R.string.status_error, error.message ?: error.javaClass.simpleName, lastCompletedId())
-        currentBinding.refresh.isEnabled = true
+        binding.refresh.setOnClickListener { viewModel.refresh() }
     }
 
     override fun onDestroyView() {
