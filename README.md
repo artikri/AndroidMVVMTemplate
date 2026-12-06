@@ -1,6 +1,6 @@
 # UserDirectory
 
-Small Android lifecycle-debugging exercise. The original baseline deliberately crashed when refresh completed after the list view was destroyed; it was not an upstream defect. The current version contains only fix 1 (candidate A): a nullable-binding guard prevents that crash, but completion/publication is skipped while the list view is absent. Refresh ownership and retained loading/error state have not been fixed in this version.
+Small Android lifecycle-debugging exercise. The original baseline deliberately crashed when refresh completed after the list view was destroyed; it was not an upstream defect. The current version contains incremental fixes 1 and 2: completion publishes its result to the ViewModel before a nullable-binding guard skips rendering when the view is absent. Returning from details displays the published result and completed ID. Refresh still belongs to the Fragment lifecycle; configuration-change survival and retained loading/error state remain unfinished.
 
 ## Setup
 
@@ -14,17 +14,17 @@ Requests use the real HTTPS `GET https://jsonplaceholder.typicode.com/users` end
 
 JSONPlaceholder provides synthetic sample data: [provider documentation](https://jsonplaceholder.typicode.com/), [source and MIT software license](https://github.com/typicode/jsonplaceholder). Its software license does not guarantee hosted-service availability or unlimited access. Check endpoint connectivity before recording.
 
-## Manual checks for fix 1
+## Manual checks for fixes 1 and 2
 
 1. Launch and wait for users to load. Confirm status shows a completed refresh ID. Open a row and use Back to return; the list view is recreated from cached data.
-2. Tap Refresh, then immediately tap a cached row. Stay on details for more than five seconds after the HTTP response. Expect no crash. Logcat should show `onDestroyView` followed by operation completion, but no publication for that operation. Return: the last completed ID and list order should remain from the earlier successful publication. This demonstrates the still-unfixed result-publication issue.
+2. Tap Refresh, then immediately tap a cached row. Stay on details for more than five seconds after the HTTP response. Expect no crash. Logcat should show `onDestroyView` followed by operation completion and exactly one publication for that operation. Return: the new completed ID and shuffled result should appear. A shuffle may occasionally repeat an order, so use the publication ID as definitive evidence.
 3. Relaunch, wait for initial loading, then refresh without navigating. Confirm another completion/publication and updated refresh ID.
 4. Disable network connectivity, refresh, and confirm an error appears and the cached list remains. Restore connectivity and retry. If testing on an emulator, disable both Wi-Fi and mobile data. Restore the original connectivity settings afterward.
 5. Refresh, visit details, and return before processing completes without refreshing again. The original operation may publish once a view exists again; loading state is still view-local in this version.
 
 Filter Android Studio Logcat by `tag:UserDirectory`, or use `adb logcat -s UserDirectory:D AndroidRuntime:E`. Logs distinguish HTTP start/response, logical completion/cancellation, publication IDs, and lifecycle transitions. Elapsed times are observed with `SystemClock.elapsedRealtime()`.
 
-Verification is manual; no automated tests are included. This is the first incremental fix, not the final solution.
+Verification is manual; no automated tests are included. This is the second incremental fix, not the final lifecycle solution.
 
 ## Historical baseline verification (2026-12-06)
 
@@ -37,13 +37,20 @@ Verification is manual; no automated tests are included. This is the first incre
 
 These elapsed times are individual observations, not benchmarks. Rotation and overlapping-refresh behavior have not been runtime-verified.
 
-## Fix 1 verification (2026-12-06)
+## Historical fix 1 verification (2026-12-06)
 
 - `./gradlew :app:assembleDebug` succeeded; installed on `emulator-5554`.
 - Initial loading published operation 1.
-- Refresh operation 2 completed in 5202 ms while details was open, after list `onDestroyView`. A skipped-completion diagnostic confirmed the guarded return, with no publication or binding exception. Back displayed completed ID 1. The current guard returns silently; compare completion and publication logs to observe the result loss.
+- Refresh operation 2 completed in 5202 ms while details was open, after list `onDestroyView`. A skipped-completion diagnostic confirmed the guarded return, with no publication or binding exception. Back displayed completed ID 1. This demonstrated the publication loss that fix 2 now addresses.
 - Refreshing while remaining on the list completed and published operation 3 in 5176 ms.
 - Only `UserListFragment.kt` changed in application code. The guard reads the current binding after suspension and does not capture an old view across the fetch.
+
+## Fix 2 verification (2026-12-06)
+
+- `./gradlew :app:assembleDebug` succeeded; installed on `emulator-5554`.
+- Operation 3 completed in 5158 ms and published once after list `onDestroyView`, while details remained visible. There was no binding exception. Back displayed completed ID 3 and the newly published shuffled order.
+- Normal refresh while remaining on the list completed and published operation 4 in 5163 ms; status displayed completed ID 4 and Refresh was enabled.
+- Only `UserListFragment.kt` changed in application code: publication now precedes the binding guard. Loading/error retention and Fragment-scope cancellation during rotation are still pending; this step does not implement ViewModel-owned execution.
 
 ## License
 

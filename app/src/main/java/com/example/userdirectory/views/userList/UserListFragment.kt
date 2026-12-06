@@ -75,12 +75,10 @@ class UserListFragment : Fragment() {
                 renderError(error)
                 return@launch
             }
-            val currentBinding = _binding ?: run {
-                return@launch
-            }
+            viewModel.publish(result)
+            val currentBinding = _binding ?: return@launch
             currentBinding.status.text = getString(R.string.status_completed, result.id)
             currentBinding.refresh.isEnabled = true
-            viewModel.publish(result)
         }
     }
 
