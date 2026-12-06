@@ -1,0 +1,21 @@
+<resources>
+    <string name="app_name">UserDirectory</string>
+    <string name="user_list">Users</string>
+    <string name="user_details">User details</string>
+    <string name="refresh">Refresh</string>
+    <string name="back">Back</string>
+    <string name="status_idle">Idle — no completed refresh</string>
+    <string name="status_loading">Loading — last completed refresh: %1$s</string>
+    <string name="status_completed">Completed — last completed refresh: %1$d</string>
+    <string name="status_error">Error: %1$s — last completed refresh: %2$s</string>
+    <string name="none">none</string>
+    <string name="directory_eyebrow">USER DIRECTORY</string>
+    <string name="directory_title">People</string>
+    <string name="directory_subtitle">A familiar face. A little more detail.</string>
+    <string name="directory_section">ALL PEOPLE</string>
+    <string name="refresh_status">DIRECTORY SYNC</string>
+    <string name="profile_eyebrow">DIRECTORY PROFILE</string>
+    <string name="contact_details">Contact details</string>
+    <string name="email_label">EMAIL ADDRESS</string>
+    <string name="sample_profile">Sample profile provided by JSONPlaceholder</string>
+</resources>

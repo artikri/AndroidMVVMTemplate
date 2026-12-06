@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <style name="Theme.AndroidMVVMTemplate" parent="Theme.AppCompat.Light.NoActionBar">
+        <item name="colorPrimary">@color/directory_ink</item>
+        <item name="colorPrimaryDark">@color/directory_background</item>
+        <item name="colorAccent">@color/directory_accent</item>
+        <item name="android:fontFamily">sans</item>
+        <item name="android:windowBackground">@color/directory_background</item>
+        <item name="android:statusBarColor">@color/directory_background</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:navigationBarColor">@color/directory_ink</item>
+    </style>
+</resources>
