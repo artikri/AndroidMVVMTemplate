@@ -23,6 +23,7 @@ class UserListFragment : Fragment() {
     private val viewModel: UserListViewModel by viewModels()
     private var _binding: FragmentUserListBinding? = null
     private val binding get() = _binding!!
+    private val TAG = "UserListFragment"
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -103,6 +104,6 @@ class UserListFragment : Fragment() {
     }
 
     private fun log(event: String) {
-        Log.d("UserDirectory", "UserListFragment@${System.identityHashCode(this)} $event elapsedRealtimeMs=${SystemClock.elapsedRealtime()}")
+        Log.d(TAG, "UserListFragment@${System.identityHashCode(this)} $event elapsedRealtimeMs=${SystemClock.elapsedRealtime()}")
     }
 }

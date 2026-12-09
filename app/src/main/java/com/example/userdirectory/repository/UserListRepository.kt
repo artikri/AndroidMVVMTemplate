@@ -18,7 +18,7 @@ class UserListRepository(private val service: UserListService) {
         val id = nextId.incrementAndGet()
         val started = SystemClock.elapsedRealtime()
         fun log(event: String) {
-            Log.d("UserDirectory", "operation=$id request=$id $event elapsedMs=${SystemClock.elapsedRealtime() - started}")
+            Log.d(TAG, "operation=$id request=$id $event elapsedMs=${SystemClock.elapsedRealtime() - started}")
         }
         try {
             log("HTTP start GET users")
@@ -44,5 +44,6 @@ class UserListRepository(private val service: UserListService) {
 
     private companion object {
         val nextId = AtomicLong()
+        const val TAG = "UserListRepository"
     }
 }

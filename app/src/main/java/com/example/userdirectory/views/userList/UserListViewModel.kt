@@ -8,9 +8,13 @@ import com.example.userdirectory.network.ApiClient
 import com.example.userdirectory.repository.UserListRepository
 
 class UserListViewModel : ViewModel() {
+
     private val repository = UserListRepository(ApiClient.userListService)
     private val published = MutableLiveData<UserListRepository.RefreshResult>()
     val data: LiveData<UserListRepository.RefreshResult> = published
+    companion object {
+        private const val TAG = "UserListViewModel"
+    }
     var initialLoadRequested = false
         private set
 
@@ -21,11 +25,11 @@ class UserListViewModel : ViewModel() {
     suspend fun fetchUsers() = repository.fetchUsers()
 
     fun publish(result: UserListRepository.RefreshResult) {
-        Log.d("UserDirectory", "publication operation=${result.id} users=${result.users.size}")
+        Log.d(TAG, "publication operation=${result.id} users=${result.users.size}")
         published.value = result
     }
 
     override fun onCleared() {
-        Log.d("UserDirectory", "UserListViewModel onCleared")
+        Log.d(TAG, "UserListViewModel onCleared")
     }
 }
