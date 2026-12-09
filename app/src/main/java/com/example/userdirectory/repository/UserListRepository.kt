@@ -27,9 +27,6 @@ class UserListRepository(private val service: UserListService) {
             delay(5000)
             log("operation completed")
             return RefreshResult(id, users.shuffled())
-        } catch (error: CancellationException) {
-            log("operation cancelled")
-            throw error
         } catch (error: IOException) {
             log("operation failed IO: ${error.message}")
             throw error
